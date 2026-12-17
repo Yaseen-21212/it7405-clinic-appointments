@@ -1,0 +1,8 @@
+{% extends "appointments/base.html" %}
+{% block content %}
+<div class="card mx-auto" style="max-width:24rem"><div class="card-body">
+  <h1 class="h4">Log in</h1>
+  <form method="post">{% csrf_token %}{{ form.as_div }}
+    <button class="btn btn-primary mt-3">Log in</button></form>
+</div></div>
+{% endblock %}

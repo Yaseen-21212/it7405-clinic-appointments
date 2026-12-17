@@ -1,0 +1,27 @@
+{% extends "appointments/base.html" %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-6"><div class="card"><div class="card-body">
+    <h2 class="h5">Add doctor</h2>
+    <form method="post">{% csrf_token %}<input type="hidden" name="which" value="doctor">
+      {{ doctor_form.as_div }}<button class="btn btn-primary mt-3">Add doctor</button></form>
+  </div></div></div>
+  <div class="col-md-6"><div class="card"><div class="card-body">
+    <h2 class="h5">Add time slot</h2>
+    <form method="post">{% csrf_token %}<input type="hidden" name="which" value="slot">
+      {{ slot_form.as_div }}<button class="btn btn-primary mt-3">Add slot</button></form>
+  </div></div></div>
+</div>
+<div class="table-responsive"><table class="table bg-white">
+  <tr><th>Slot</th><th>State</th><th>Actions</th></tr>
+  {% for s in slots %}
+  <tr><td>{{ s }}</td><td>{% if s.is_booked %}Booked{% else %}Open{% endif %}</td>
+    <td class="d-flex gap-2">
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'edit_slot' s.pk %}">Edit</a>
+      <form method="post" action="{% url 'delete_slot' s.pk %}" onsubmit="return confirm('Delete this slot?')">{% csrf_token %}
+        <button class="btn btn-sm btn-outline-danger">Delete</button></form>
+    </td></tr>
+  {% empty %}<tr><td colspan="3">No slots yet.</td></tr>
+  {% endfor %}
+</table></div>
+{% endblock %}

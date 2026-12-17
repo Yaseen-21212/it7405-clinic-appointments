@@ -1,0 +1,14 @@
+{% extends "appointments/base.html" %}
+{% block content %}
+<h1 class="h3 mb-3">Open appointment slots</h1>
+<div class="row g-3">
+  {% for s in slots %}
+  <div class="col-md-4"><div class="card"><div class="card-body">
+    <h2 class="h5">{{ s.doctor.name }}</h2>
+    <p>{{ s.doctor.specialty }}<br>{{ s.date }} at {{ s.time|time:"H:i" }}</p>
+    <a class="btn btn-primary" href="{% url 'book' s.pk %}">Book</a>
+  </div></div></div>
+  {% empty %}<p>No open slots at the moment.</p>
+  {% endfor %}
+</div>
+{% endblock %}
