@@ -1,0 +1,48 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Appointments{% endblock %} | Seef Medical Clinic</title>
+  <link rel="stylesheet" href="{% static 'appointments/vendor/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'appointments/clinic.css' %}">
+</head>
+<body>
+<header class="site-header">
+<nav class="navbar navbar-expand-md container py-3" aria-label="Main navigation">
+  <a class="navbar-brand brand d-flex align-items-center gap-2" href="{% url 'home' %}">
+    <span class="brand-mark" aria-hidden="true">+</span><span>Seef Medical<span class="brand-subtitle">CLINIC</span></span>
+  </a>
+  <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+  <div class="collapse navbar-collapse" id="navigation">
+    <div class="navbar-nav mx-auto gap-md-2">
+      <a class="nav-link {% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'doctor_detail' %}active{% endif %}" href="{% url 'home' %}">Find a doctor</a>
+      {% if user.is_authenticated %}
+      <a class="nav-link {% if request.resolver_match.url_name == 'appointments' %}active{% endif %}" href="{% url 'appointments' %}">{% if user.is_staff %}Appointments{% else %}My appointments{% endif %}</a>
+      {% if user.is_staff %}<a class="nav-link {% if request.resolver_match.url_name == 'manage' %}active{% endif %}" href="{% url 'manage' %}">Manage clinic</a>{% endif %}
+      {% endif %}
+    </div>
+    {% if user.is_authenticated %}
+      <div class="d-flex align-items-center gap-3 py-2 py-md-0">
+        <span class="account-name">{% if user.is_staff %}Admin{% else %}{{ user.first_name|default:user.username }}{% endif %}</span>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-outline-secondary btn-sm">Sign out</button></form>
+      </div>
+    {% else %}
+      <div class="d-flex gap-2 py-2 py-md-0"><a class="btn btn-outline-secondary" href="{% url 'login' %}">Sign in</a><a class="btn btn-primary" href="{% url 'register' %}">Register</a></div>
+    {% endif %}
+  </div>
+</nav>
+</header>
+<main class="container main-content">
+  {% for m in messages %}
+    <div class="alert alert-{% if m.tags == 'error' %}danger{% elif m.tags == 'info' %}info{% else %}success{% endif %} alert-dismissible fade show" role="alert">{{ m }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss"></button></div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="site-footer"><div class="container d-flex flex-wrap justify-content-between gap-2">
+  <span>Seef Medical Clinic · Bahrain</span><small>Appointment portal · Demonstration only</small>
+</div></footer>
+<script src="{% static 'appointments/vendor/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{% extends "appointments/base.html" %}
+{% block title %}Appointments{% endblock %}
+{% block content %}
+<div class="page-heading d-flex justify-content-between align-items-end flex-wrap gap-3"><div><h1>{% if user.is_staff %}Appointment requests{% else %}My appointments{% endif %}</h1><p class="mb-0">{% if user.is_staff %}Review and manage patient bookings.{% else %}Track your requests and upcoming visits.{% endif %}</p></div><a class="btn btn-primary" href="{% url 'home' %}">Find a doctor</a></div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><a class="summary-card {% if not status %}active-summary{% endif %}" href="?"><span>All appointments</span><strong>{{ total }}</strong></a></div>
+  <div class="col-6 col-md-3"><a class="summary-card {% if status == 'Pending' %}active-summary{% endif %}" href="?status=Pending"><span>Pending</span><strong>{{ counts.Pending }}</strong></a></div>
+  <div class="col-6 col-md-3"><a class="summary-card {% if status == 'Approved' %}active-summary{% endif %}" href="?status=Approved"><span>Approved</span><strong>{{ counts.Approved }}</strong></a></div>
+  <div class="col-6 col-md-3"><a class="summary-card {% if status == 'Cancelled' %}active-summary{% endif %}" href="?status=Cancelled"><span>Cancelled</span><strong>{{ counts.Cancelled }}</strong></a></div>
+</div>
+<section class="table-panel">
+<div class="panel-heading"><h2 class="h5 mb-0">{{ status|default:"All" }} appointments</h2><span class="text-muted small">{{ page.paginator.count }} result{{ page.paginator.count|pluralize }}</span></div>
+<div class="table-responsive"><table class="table align-middle mb-0">
+<thead><tr>{% if user.is_staff %}<th>Patient</th>{% endif %}<th>Doctor</th><th>Visit date</th><th>Contact &amp; reason</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody>{% for a in page %}
+<tr>
+{% if user.is_staff %}<td><strong>{{ a.patient.get_full_name|default:a.patient.username }}</strong><div class="small text-muted">{{ a.patient.username }}</div></td>{% endif %}
+<td><strong>{{ a.slot.doctor.name }}</strong><div class="small text-muted">{{ a.slot.doctor.specialty }}</div></td>
+<td>{{ a.slot.date|date:"j M Y" }}<div class="small text-muted">{{ a.slot.time|time:"g:i A" }}</div></td>
+<td>{{ a.contact.phone }}<div class="small text-muted reason">{{ a.contact.reason }}</div></td>
+<td><span class="status-pill status-{{ a.status|lower }}">{{ a.status }}</span></td>
+<td><div class="d-flex flex-wrap gap-2">
+{% if user.is_staff and a.status == 'Pending' %}<form method="post" action="{% url 'change_status' a.pk 'approve' %}">{% csrf_token %}<button class="btn btn-sm btn-primary">Approve</button></form>{% endif %}
+{% if a.status != 'Cancelled' %}<form method="post" action="{% url 'change_status' a.pk 'cancel' %}" onsubmit="return confirm('Cancel this appointment? The time will become available again.')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Cancel</button></form>{% else %}<span class="text-muted">—</span>{% endif %}
+</div></td></tr>
+{% empty %}<tr><td colspan="6"><div class="empty-state"><h3>No appointments here</h3><p>New bookings will appear here.</p>{% if not user.is_staff %}<a class="btn btn-outline-primary" href="{% url 'home' %}">Find a doctor</a>{% endif %}</div></td></tr>{% endfor %}
+</tbody></table></div>
+{% include "appointments/pagination.html" with query=query %}
+</section>
+{% endblock %}

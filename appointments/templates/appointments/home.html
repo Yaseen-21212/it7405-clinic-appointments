@@ -1,0 +1,44 @@
+{% extends "appointments/base.html" %}
+{% block title %}Find a doctor{% endblock %}
+{% block content %}
+<section class="welcome-panel">
+  <div class="welcome-copy">
+    <p class="eyebrow">SEEF MEDICAL CLINIC</p>
+    <h1>Find the right doctor<br class="d-none d-md-block"> for your visit.</h1>
+    <p>Search our specialists, choose an available time, and request an appointment online.</p>
+  </div>
+  <div class="hours-panel"><span class="hours-label">Clinic hours</span><strong>Sun – Thu</strong><span>8:00 AM – 6:00 PM</span><div class="hours-line"></div><small>Consultations by appointment</small></div>
+</section>
+<form class="filter-panel" method="get" action="{% url 'home' %}">
+  <div class="row g-3 align-items-end">
+    <div class="col-lg-5 col-md-6"><label class="form-label" for="q">Search doctors</label><input class="form-control" id="q" name="q" value="{{ q }}" placeholder="Doctor name or specialty"></div>
+    <div class="col-lg-3 col-md-6"><label class="form-label" for="specialty">Specialty</label><select id="specialty" name="specialty" class="form-select"><option value="">All specialties</option>{% for s in specialties %}<option {% if s == specialty %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+    <div class="col-lg-2 col-md-7"><label class="form-label" for="date">Visit date</label><input class="form-control" type="date" id="date" name="date" min="{{ today|date:'Y-m-d' }}" value="{{ day|date:'Y-m-d' }}"></div>
+    <div class="col-lg-2 col-md-5"><button class="btn btn-primary w-100">Search</button></div>
+  </div>
+</form>
+<div class="section-heading d-flex justify-content-between align-items-end flex-wrap gap-2">
+  <div><h2>Our doctors</h2><p class="mb-0 text-muted">{{ doctor_count }} doctor{{ doctor_count|pluralize }} found{% if day %} for {{ day|date:"j M, Y" }}{% endif %}</p></div>
+  {% if q or specialty or day %}<a href="{% url 'home' %}" class="link-secondary">Clear filters</a>{% endif %}
+</div>
+<div class="row g-3 g-xl-4">
+{% for card in cards %}
+  {% with d=card.doctor %}
+  <div class="col-md-6 col-lg-4">
+    <article class="doctor-card h-100">
+      <div class="doctor-head"><div class="avatar avatar-{{ forloop.counter0|divisibleby:2|yesno:'blue,green' }}">{{ d.initials }}</div>
+      <div class="min-w-0"><h3><a href="{% url 'doctor_detail' d.pk %}">{{ d.name }}</a></h3><div class="specialty">{{ d.specialty }}</div>{% if d.qualifications %}<small class="text-muted">{{ d.qualifications }}</small>{% endif %}</div></div>
+      <div class="doctor-meta"><span>{% if d.experience %}{{ d.experience }} years experience{% else %}Consultation{% endif %}</span><strong>{{ d.fee|floatformat:3 }} BHD</strong></div>
+      <div class="availability">
+        <p class="availability-label"><span class="availability-dot {% if not card.count %}unavailable{% endif %}"></span>{% if card.count %}Next available{% else %}No times available{% endif %}</p>
+        {% if card.slots %}<div class="d-flex flex-wrap gap-2">{% for s in card.slots %}<a class="time-option" href="{% url 'book' s.pk %}"><span>{{ s.date|date:"D, j M" }}</span><strong>{{ s.time|time:"g:i A" }}</strong></a>{% endfor %}</div>{% else %}<p class="small text-muted mb-0">Please check back for new appointments.</p>{% endif %}
+      </div>
+      <a class="btn btn-outline-primary w-100 mt-auto" href="{% url 'doctor_detail' d.pk %}">View profile &amp; times <span aria-hidden="true">→</span></a>
+    </article>
+  </div>
+  {% endwith %}
+{% empty %}
+  <div class="col"><div class="empty-state"><h3>No doctors found</h3><p>Try another name, specialty, or visit date.</p><a class="btn btn-primary" href="{% url 'home' %}">Show all doctors</a></div></div>
+{% endfor %}
+</div>
+{% endblock %}

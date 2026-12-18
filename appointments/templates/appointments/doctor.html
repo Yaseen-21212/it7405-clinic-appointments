@@ -1,0 +1,33 @@
+{% extends "appointments/base.html" %}
+{% block title %}{{ doctor.name }}{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'home' %}">← All doctors</a>
+<div class="row g-4 mt-1">
+<div class="col-lg-5">
+  <section class="surface profile-panel">
+    <div class="avatar profile-avatar">{{ doctor.initials }}</div>
+    <h1 class="mt-3">{{ doctor.name }}</h1>
+    <p class="specialty fs-5">{{ doctor.specialty }}</p>
+    {% if doctor.qualifications %}<p class="text-muted">{{ doctor.qualifications }}</p>{% endif %}
+    <hr>
+    <dl class="profile-details"><dt>Consultation fee</dt><dd>{{ doctor.fee|floatformat:3 }} BHD</dd>{% if doctor.experience %}<dt>Experience</dt><dd>{{ doctor.experience }} years</dd>{% endif %}{% if doctor.room %}<dt>Location</dt><dd>{{ doctor.room }}</dd>{% endif %}</dl>
+    {% if doctor.bio %}<hr><h2 class="h5">About the doctor</h2><p class="mb-0">{{ doctor.bio }}</p>{% endif %}
+  </section>
+</div>
+<div class="col-lg-7">
+  <section class="surface">
+    <h2>Choose an appointment</h2><p class="text-muted">Select a date and time that suits you.</p>
+    {% if days %}
+    <nav class="date-strip mb-4" aria-label="Available dates">
+      {% for d in days %}<a class="date-tile {% if d == day %}selected{% endif %}" href="?date={{ d|date:'Y-m-d' }}" {% if d == day %}aria-current="date"{% endif %}><span>{{ d|date:"D" }}</span><strong>{{ d|date:"j" }}</strong><span>{{ d|date:"M" }}</span></a>{% endfor %}
+    </nav>
+    <h3 class="h6 mb-3">{{ day|date:"l, j F Y" }}</h3>
+    <div class="row g-2">
+    {% for slot in slots %}<div class="col-6 col-md-4"><a class="btn btn-outline-primary w-100 py-3" href="{% url 'book' slot.pk %}">{{ slot.time|time:"g:i A" }}</a></div>{% empty %}<p>No times on this date. Select another date.</p>{% endfor %}
+    </div>
+    <div class="subtle-note mt-4">Appointment requests are confirmed by clinic staff. Please arrive 10 minutes before your confirmed visit.</div>
+    {% else %}<div class="empty-state"><h3>No available appointments</h3><p>New times will appear here when the clinic releases them.</p><a class="btn btn-outline-primary" href="{% url 'home' %}">Browse other doctors</a></div>{% endif %}
+  </section>
+</div>
+</div>
+{% endblock %}
